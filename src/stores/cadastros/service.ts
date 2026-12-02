@@ -45,6 +45,16 @@ export const CadastrosService = {
     return cadastros.map(cadastro => CrmService.mapClientSummary(cadastro, nomes));
   },
 
+  obterCadastrosParaExportacao: async (ids: string[]) => {
+    const cadastros = await CadastrosService.listarCadastros();
+    const porId = new Map(cadastros.map(cadastro => [cadastro.id, cadastro]));
+    return ids.map(id => {
+      const cadastro = porId.get(id);
+      if (!cadastro) throw new Error('Um cadastro não está mais disponível. Atualize a lista e exporte novamente.');
+      return cadastro;
+    });
+  },
+
   criarCadastro: async (payload: Parameters<typeof CrmService.createClient>[0] & {
     etapaFunil?: LeadFunnelStage;
   } & DadosComerciaisCadastro, modalidadeCadastro: ModalidadeCadastro) => {

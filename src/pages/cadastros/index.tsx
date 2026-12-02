@@ -1,4 +1,7 @@
-import { CadastrosService, type ModalidadeCadastro } from "@/stores/cadastros/service";
+import {
+  CadastrosService,
+  type ModalidadeCadastro,
+} from "@/stores/cadastros/service";
 
 import { IdentificacaoProspeccao } from "@/components/crm/prospeccao-consultora";
 import { CamposComplementaresCadastro } from "@/components/cadastros/campos-complementares-cadastro";
@@ -264,53 +267,12 @@ function getClientDisplayName(client: LeadSummary) {
   ).trim();
 }
 
-function exportClients(clients: LeadSummary[]) {
-  const headers = [
-    "Cliente",
-    "Email",
-    "Empresa",
-    "CNPJ",
-    "Telefone",
-    "Segmento",
-    "Responsável",
-    "Status",
-    "Criado em",
-  ];
-  const csv = [
-    headers,
-    ...clients.map((client) => [
-      client.name,
-      client.email,
-      client.company,
-      client.document ?? "",
-      client.phone ?? "",
-      client.segment,
-      client.owner,
-      client.status,
-      formatDate(client.createdAt),
-    ]),
-  ]
-    .map((row) =>
-      row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(";"),
-    )
-    .join("\n");
-  const blob = new Blob([`\ufeff${csv}`], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = `clientes-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
-
 export default function ClientsPage() {
   const novoCadastroFormId = useId();
   const { token, user } = useAuth();
   const [clients, setClients] = useState<LeadSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [exportando, setExportando] = useState(false);
   const [pageError, setPageError] = useState("");
   const [search, setSearch] = useState("");
   const [modalidadeFiltro, setModalidadeFiltro] = useState("");
@@ -369,6 +331,56 @@ export default function ClientsPage() {
   const canManageClients = user?.role
     ? hasAnyRole(user, ["ADMIN", "GESTAO", "COMERCIAL", "CONSULTORA"])
     : false;
+
+  async function exportarLista() {
+    if (exportando || loading || !filteredClients.length) return;
+    setExportando(true);
+    try {
+      const [cadastros, { gerarRelatorioCadastrosExcel }] = await Promise.all([
+        CadastrosService.obterCadastrosParaExportacao(
+          filteredClients.map((cliente) => cliente.id),
+        ),
+        import("@/lib/relatorio-cadastros-excel"),
+      ]);
+      const filtros = [
+        search.trim() && `Busca: ${search.trim()}`,
+        statusFilter !== "TODOS" && `Status: ${statusFilter}`,
+        modalidadeFiltro && `Modalidade: ${modalidadeFiltro}`,
+        responsavelFiltro &&
+          `Responsável: ${filteredClients[0]?.responsavel || "Sem responsável"}`,
+      ]
+        .filter(Boolean)
+        .join(" | ");
+      const arquivo = await gerarRelatorioCadastrosExcel(cadastros, {
+        filtros,
+      });
+      const url = URL.createObjectURL(
+        new Blob([new Uint8Array(arquivo)], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        }),
+      );
+      const link = document.createElement("a");
+      try {
+        const hoje = new Date();
+        const data = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
+        link.href = url;
+        link.download = `cadastros-${data}.xlsx`;
+        document.body.appendChild(link);
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch (error) {
+      setToast({
+        title: "Não foi possível exportar a lista",
+        message: error instanceof Error ? error.message : "Tente novamente.",
+        variant: "error",
+      });
+    } finally {
+      setExportando(false);
+    }
+  }
 
   async function loadClients() {
     if (!token) {
@@ -694,7 +706,7 @@ export default function ClientsPage() {
       setSaving(true);
       const result = await CrmService.requestClientDeletion(
         deletionModalClient.id,
-        { reason: deletionReason.trim() || undefined }
+        { reason: deletionReason.trim() || undefined },
       );
       setToast({
         title:
@@ -738,7 +750,7 @@ export default function ClientsPage() {
         {
           action,
           message: decisionMessage.trim() || undefined,
-        }
+        },
       );
       setToast({
         title:
@@ -894,12 +906,18 @@ export default function ClientsPage() {
               </Button>
               <Button
                 variant="outlined"
-                startIcon={<Download size={16} />}
-                onClick={() => exportClients(filteredClients)}
-                disabled={filteredClients.length === 0}
+                startIcon={
+                  exportando ? (
+                    <CircularProgress size={16} color="inherit" />
+                  ) : (
+                    <Download size={16} />
+                  )
+                }
+                onClick={exportarLista}
+                disabled={loading || exportando || filteredClients.length === 0}
                 sx={acaoSecundariaCadastroSx}
               >
-                Exportar lista
+                {exportando ? "Exportando..." : "Exportar lista"}
               </Button>
               {canManageClients && (
                 <Button
