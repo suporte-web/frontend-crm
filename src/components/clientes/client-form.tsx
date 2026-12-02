@@ -12,6 +12,7 @@ import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import CircularProgress from "@mui/material/CircularProgress";
 import Divider from "@mui/material/Divider";
+import DialogActions from "@mui/material/DialogActions";
 import MenuItem from "@mui/material/MenuItem";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
@@ -73,6 +74,7 @@ export type ClientContactForm = {
 };
 
 type ClientFormProps = {
+  id: string;
   form: ClientFormData;
   setForm: Dispatch<SetStateAction<ClientFormData>>;
   contacts: ClientContactForm[];
@@ -83,9 +85,7 @@ type ClientFormProps = {
   searchingCnpj: boolean;
   cnpjError?: string;
   onSearchCnpj: () => void;
-  onCancel: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
-  submitLabel?: string;
   camposIniciais?: ReactNode;
   compacto?: boolean;
 };
@@ -259,6 +259,7 @@ function FieldGrid({ children }: { children: ReactNode }) {
 }
 
 export function ClientForm({
+  id,
   form,
   setForm,
   contacts,
@@ -269,9 +270,7 @@ export function ClientForm({
   searchingCnpj,
   cnpjError,
   onSearchCnpj,
-  onCancel,
   onSubmit,
-  submitLabel = "Salvar cadastro",
   camposIniciais,
   compacto = false,
 }: ClientFormProps) {
@@ -304,6 +303,7 @@ export function ClientForm({
   return (
     <Box
       component="form"
+      id={id}
       onSubmit={onSubmit}
       sx={
         compacto
@@ -995,55 +995,68 @@ export function ClientForm({
           </Alert>
         )}
 
-        <Stack
-          direction={{ xs: "column-reverse", sm: "row" }}
-          spacing={1.25}
-          sx={{ justifyContent: "flex-end" }}
-        >
-          <Button
-            type="button"
-            variant="outlined"
-            disabled={disabled}
-            onClick={onCancel}
-            sx={{
-              minHeight: 44,
-              borderRadius: "10px",
-              fontWeight: 800,
-              textTransform: "none",
-            }}
-          >
-            Cancelar
-          </Button>
-
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={disabled}
-            startIcon={
-              loading ? (
-                <CircularProgress size={16} color="inherit" />
-              ) : (
-                <PlusCircle size={17} />
-              )
-            }
-            sx={{
-              minHeight: 44,
-              px: 2.5,
-              borderRadius: "10px",
-              bgcolor: crmPalette.orange,
-              fontWeight: 700,
-              textTransform: "none",
-              boxShadow: "none",
-              "&:hover": {
-                bgcolor: crmPalette.orangeDark,
-                boxShadow: "none",
-              },
-            }}
-          >
-            {loading ? "Salvando..." : submitLabel}
-          </Button>
-        </Stack>
       </Stack>
     </Box>
+  );
+}
+
+export function ClientFormActions({
+  formId,
+  onCancel,
+  loading,
+  searchingCnpj,
+  disabled = false,
+  submitLabel = "Salvar cadastro",
+}: Pick<ClientFormProps, "loading" | "searchingCnpj"> & {
+  formId: string;
+  onCancel: () => void;
+  disabled?: boolean;
+  submitLabel?: string;
+}) {
+  const ocupado = loading || searchingCnpj;
+
+  return (
+    <DialogActions
+      disableSpacing
+      sx={{
+        px: { xs: 2, md: 2.5 },
+        py: 1.75,
+        gap: 1.25,
+        flexShrink: 0,
+        flexDirection: { xs: "column-reverse", sm: "row" },
+        borderTop: "1px solid #e2e8f0",
+        bgcolor: "#fff",
+        "& .MuiButton-root": { width: { xs: "100%", sm: "auto" } },
+      }}
+    >
+      <Button
+        type="button"
+        variant="outlined"
+        disabled={ocupado}
+        onClick={onCancel}
+        sx={{ minHeight: 44, borderRadius: "10px", fontWeight: 800, textTransform: "none" }}
+      >
+        Cancelar
+      </Button>
+      <Button
+        type="submit"
+        form={formId}
+        variant="contained"
+        disabled={ocupado || disabled}
+        startIcon={loading ? <CircularProgress size={16} color="inherit" /> : <PlusCircle size={17} />}
+        sx={{
+          minHeight: 44,
+          px: 2.5,
+          borderRadius: "10px",
+          bgcolor: crmPalette.orange,
+          fontWeight: 700,
+          textTransform: "none",
+          boxShadow: "none",
+          "&:hover": { bgcolor: crmPalette.orangeDark, boxShadow: "none" },
+        }}
+      >
+        {loading ? "Salvando..." : submitLabel}
+      </Button>
+    </DialogActions>
   );
 }

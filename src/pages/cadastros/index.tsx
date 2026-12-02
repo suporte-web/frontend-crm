@@ -2,12 +2,12 @@ import { CadastrosService, type ModalidadeCadastro } from "@/stores/cadastros/se
 
 import { IdentificacaoProspeccao } from "@/components/crm/prospeccao-consultora";
 import { CamposComplementaresCadastro } from "@/components/cadastros/campos-complementares-cadastro";
-import { ImportarCadastrosDialog } from "@/pages/cadastros/components/importar-cadastros-dialog";
+import { ImportarCadastrosDialog } from "@/pages/cadastros/components/ModalImportarCadastros";
 import { type LeadFunnelStage } from "@/constants/lead-funnel";
 import { hasAnyRole } from "@/lib/user-roles";
 import { useCnpjLookup } from "@/hooks/use-cnpj-lookup";
 import { Link } from "react-router-dom";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -37,6 +37,7 @@ import {
 
 import {
   ClientForm,
+  ClientFormActions,
   emptyClientContact,
   type ClientContactForm,
   type ClientFormData,
@@ -306,6 +307,7 @@ function exportClients(clients: LeadSummary[]) {
 }
 
 export default function ClientsPage() {
+  const novoCadastroFormId = useId();
   const { token, user } = useAuth();
   const [clients, setClients] = useState<LeadSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1813,6 +1815,7 @@ export default function ClientsPage() {
             }}
           >
             <ClientForm
+              id={novoCadastroFormId}
               camposIniciais={
                 <CamposComplementaresCadastro
                   modalidade={modalidadeNovo}
@@ -1843,10 +1846,15 @@ export default function ClientsPage() {
               searchingCnpj={searchingCnpj}
               cnpjError={cnpjError}
               onSearchCnpj={handleSearchCnpj}
-              onCancel={() => setIsModalOpen(false)}
               onSubmit={handleCreateClient}
             />
           </DialogContent>
+          <ClientFormActions
+            formId={novoCadastroFormId}
+            onCancel={() => setIsModalOpen(false)}
+            loading={saving}
+            searchingCnpj={searchingCnpj}
+          />
         </Dialog>
 
         <Dialog

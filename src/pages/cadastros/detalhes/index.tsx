@@ -1,26 +1,15 @@
-import { CrmService } from '@/stores/crm/service';
-import { useParams } from 'react-router-dom';
-import { notificarCrm } from '@/lib/feedback-crm';
+import { CrmService } from "@/stores/crm/service";
+import { useParams } from "react-router-dom";
+import { notificarCrm } from "@/lib/feedback-crm";
 
-import { converterValorTotalOportunidade } from '@/lib/valor-oportunidade';
-import { acaoSecundariaOportunidadeSx } from '@/components/crm/estilos-oportunidades';
-import { EditarCadastroDialog } from "@/pages/cadastros/components/editar-cadastro-dialog";
+import { converterValorTotalOportunidade } from "@/lib/valor-oportunidade";
+import { acaoSecundariaOportunidadeSx } from "@/components/crm/estilos-oportunidades";
+import { EditarCadastroDialog } from "@/pages/cadastros/components/ModalEditarCadastro";
 import { ModalidadeCadastro } from "@/components/cadastros/modalidade-cadastro";
 import { hasAnyRole } from "@/lib/user-roles";
-import { Link } from 'react-router-dom';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-
-import Alert from "@mui/material/Alert";
-import Button from "@mui/material/Button";
-import CircularProgress from "@mui/material/CircularProgress";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
-import TextField from "@mui/material/TextField";
 
 import {
   CrmPageShell,
@@ -71,9 +60,23 @@ import type {
   FormularioNovoContatoCliente,
   FormularioPropostaOportunidade,
 } from "./components/detalhes-cliente/detalhes-cliente-compartilhado";
+import {
+  Alert,
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
 
-export default function PaginaDetalhesCliente({ somenteOportunidades = false }: { somenteOportunidades?: boolean } = {}) {
-  const { id: routeId = '' } = useParams<'id'>();
+export default function PaginaDetalhesCliente({
+  somenteOportunidades = false,
+}: { somenteOportunidades?: boolean } = {}) {
+  const { id: routeId = "" } = useParams<"id">();
   const { token, user } = useAuth();
   const navigate = useNavigate();
   const canDeleteDirectly = hasAnyRole(user, ["ADMIN", "GESTAO", "COMERCIAL"]);
@@ -91,7 +94,9 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
   const [activeTab, setActiveTab] = useState(0);
   const [savingClient, setSavingClient] = useState(false);
   const [clientFormError, setFormularioClienteError] = useState("");
-  const [clientForm, setFormularioCliente] = useState<ReturnType<typeof clienteParaFormularioCliente>>({
+  const [clientForm, setFormularioCliente] = useState<
+    ReturnType<typeof clienteParaFormularioCliente>
+  >({
     email: "",
     companyName: "",
     phone: "",
@@ -118,36 +123,42 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
     status: "PENDENTE" as LeadStatus,
     notes: "",
   });
-  const [clientContacts, setClientContacts] = useState<FormularioContatoCliente[]>([
-    contatoClienteVazio(),
-  ]);
+  const [clientContacts, setClientContacts] = useState<
+    FormularioContatoCliente[]
+  >([contatoClienteVazio()]);
   const [isEditingCommercialTerms, setIsEditingCommercialTerms] =
     useState(false);
   const [savingCommercialTerms, setSavingCommercialTerms] = useState(false);
-  const [commercialTermsFormError, setFormularioCondicoesComerciaisError] = useState("");
+  const [commercialTermsFormError, setFormularioCondicoesComerciaisError] =
+    useState("");
   const [commercialTermsForm, setFormularioCondicoesComerciais] =
-    useState<FormularioCondicoesComerciais>(formularioCondicoesComerciaisVazio());
+    useState<FormularioCondicoesComerciais>(
+      formularioCondicoesComerciaisVazio(),
+    );
   const [opportunityProposalForm, setFormularioPropostaOportunidade] =
-    useState<FormularioPropostaOportunidade>(formularioPropostaOportunidadeVazio());
+    useState<FormularioPropostaOportunidade>(
+      formularioPropostaOportunidadeVazio(),
+    );
   const [savingOpportunityProposal, setSavingOpportunityProposal] =
     useState(false);
   const [opportunityProposalError, setOpportunityProposalError] = useState("");
-  const [editingOpportunityId, setEditingOpportunityId] = useState<string | null>(
-    null,
-  );
+  const [editingOpportunityId, setEditingOpportunityId] = useState<
+    string | null
+  >(null);
 
   const [editingOpportunityForm, setEditingOpportunityForm] =
     useState<FormularioPropostaOportunidade>(
       formularioPropostaOportunidadeVazio(),
     );
 
-  const [savingEditingOpportunityId, setSavingEditingOpportunityId] =
-    useState<string | null>(null);
-  const [deletingOpportunityId, setDeletingOpportunityId] =
-    useState<string | null>(null);
-  const [newContactForm, setNewContactForm] = useState<FormularioNovoContatoCliente>(
-    novoContatoClienteVazio(),
-  );
+  const [savingEditingOpportunityId, setSavingEditingOpportunityId] = useState<
+    string | null
+  >(null);
+  const [deletingOpportunityId, setDeletingOpportunityId] = useState<
+    string | null
+  >(null);
+  const [newContactForm, setNewContactForm] =
+    useState<FormularioNovoContatoCliente>(novoContatoClienteVazio());
   const [showNewContactForm, setShowNewContactForm] = useState(false);
   const [savingContact, setSavingContact] = useState(false);
   const [editingContactId, setEditingContactId] = useState<string | null>(null);
@@ -159,9 +170,13 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
   const [deletingContactId, setDeletingContactId] = useState<string | null>(
     null,
   );
-  const [documentoVisualizado, setDocumentoVisualizado] = useState<LeadDetail["documents"][number] | null>(null);
+  const [documentoVisualizado, setDocumentoVisualizado] = useState<
+    LeadDetail["documents"][number] | null
+  >(null);
   const [documentFiles, setDocumentFiles] = useState<File[]>([]);
-  const [proposalFiles, setProposalFiles] = useState<Record<string, File[]>>({});
+  const [proposalFiles, setProposalFiles] = useState<Record<string, File[]>>(
+    {},
+  );
 
   const [documentToDelete, setDocumentToDelete] = useState<
     LeadDetail["documents"][number] | null
@@ -173,7 +188,6 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
   const [deletingDocument, setDeletingDocument] = useState(false);
 
   const [documentDeleteError, setDocumentDeleteError] = useState("");
-
 
   const [uploadingDocuments, setUploadingDocuments] = useState(false);
   const [uploadingProposalOpportunityId, setUploadingProposalOpportunityId] =
@@ -227,7 +241,10 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
         setError("");
         const id = routeId;
         setClientId(id);
-        const nextLead = await CrmService.getCrmLeadById(id, somenteOportunidades || hasAnyRole(user, ["CONSULTORA"]));
+        const nextLead = await CrmService.getCrmLeadById(
+          id,
+          somenteOportunidades || hasAnyRole(user, ["CONSULTORA"]),
+        );
 
         if (!active) {
           return;
@@ -242,7 +259,9 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
         setLead(nextLead);
         setFormularioCliente(clienteParaFormularioCliente(nextLead));
         setClientContacts(contatosClienteParaFormulario(nextLead));
-        setFormularioCondicoesComerciais(clienteParaFormularioCondicoesComerciais(nextLead));
+        setFormularioCondicoesComerciais(
+          clienteParaFormularioCondicoesComerciais(nextLead),
+        );
       } catch (loadError) {
         if (!active) {
           return;
@@ -272,12 +291,17 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
       return;
     }
 
-    const nextLead = await CrmService.getCrmLeadById(clientId, somenteOportunidades || hasAnyRole(user, ["CONSULTORA"]));
+    const nextLead = await CrmService.getCrmLeadById(
+      clientId,
+      somenteOportunidades || hasAnyRole(user, ["CONSULTORA"]),
+    );
     setLead(nextLead);
     if (nextLead) {
       setFormularioCliente(clienteParaFormularioCliente(nextLead));
       setClientContacts(contatosClienteParaFormulario(nextLead));
-      setFormularioCondicoesComerciais(clienteParaFormularioCondicoesComerciais(nextLead));
+      setFormularioCondicoesComerciais(
+        clienteParaFormularioCondicoesComerciais(nextLead),
+      );
     }
   }
 
@@ -330,32 +354,30 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
       setFormularioClienteError("");
       const fullAddress = montarEnderecoCliente(clientForm);
 
-      await CrmService.updateClient(
-        lead.id,
-        {
-          name: clientForm.companyName.trim(),
-          companyName: clientForm.companyName.trim(),
-          phone: clientForm.phone.trim() || undefined,
-          document: clientForm.document.trim() || undefined,
-          legalName: clientForm.legalName.trim() || undefined,
-          tradeName: clientForm.tradeName.trim() || undefined,
-          cnae: clientForm.cnae.trim() || undefined,
-          stateRegistration: clientForm.stateRegistration.trim() || undefined,
-          businessActivity: clientForm.businessActivity.trim() || undefined,
-          taxRegime: clientForm.taxRegime.trim() || undefined,
-          address: fullAddress || clientForm.address.trim() || undefined,
-          city: clientForm.city.trim() || undefined,
-          bankDetails: clientForm.bankDetails.trim() || undefined,
-          modality: clientForm.modality.trim() || undefined,
-          registrationDate: clientForm.registrationDate || undefined,
-          segment: clientForm.segment.trim() || undefined,
-          segmentoId: clientForm.segmentoId, segmentoAutomatico: clientForm.segmentoAutomatico,
-          siteUrl: clientForm.siteUrl || '',
-          status: clientForm.status,
-          notes: clientForm.notes.trim() || undefined,
-          contacts: validContacts,
-        }
-      );
+      await CrmService.updateClient(lead.id, {
+        name: clientForm.companyName.trim(),
+        companyName: clientForm.companyName.trim(),
+        phone: clientForm.phone.trim() || undefined,
+        document: clientForm.document.trim() || undefined,
+        legalName: clientForm.legalName.trim() || undefined,
+        tradeName: clientForm.tradeName.trim() || undefined,
+        cnae: clientForm.cnae.trim() || undefined,
+        stateRegistration: clientForm.stateRegistration.trim() || undefined,
+        businessActivity: clientForm.businessActivity.trim() || undefined,
+        taxRegime: clientForm.taxRegime.trim() || undefined,
+        address: fullAddress || clientForm.address.trim() || undefined,
+        city: clientForm.city.trim() || undefined,
+        bankDetails: clientForm.bankDetails.trim() || undefined,
+        modality: clientForm.modality.trim() || undefined,
+        registrationDate: clientForm.registrationDate || undefined,
+        segment: clientForm.segment.trim() || undefined,
+        segmentoId: clientForm.segmentoId,
+        segmentoAutomatico: clientForm.segmentoAutomatico,
+        siteUrl: clientForm.siteUrl || "",
+        status: clientForm.status,
+        notes: clientForm.notes.trim() || undefined,
+        contacts: validContacts,
+      });
       await reloadClient();
       setIsEditingClient(false);
       setToast({
@@ -399,17 +421,14 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
 
     try {
       setSavingContact(true);
-      await CrmService.addClientContact(
-        lead.id,
-        {
-          nomeContato,
-          cargo: newContactForm.cargo.trim() || undefined,
-          email: newContactForm.email.trim() || undefined,
-          telefone: newContactForm.telefone.trim() || undefined,
-          whatsapp: newContactForm.whatsapp.trim() || undefined,
-          linkedin: newContactForm.linkedin.trim() || undefined,
-        }
-      );
+      await CrmService.addClientContact(lead.id, {
+        nomeContato,
+        cargo: newContactForm.cargo.trim() || undefined,
+        email: newContactForm.email.trim() || undefined,
+        telefone: newContactForm.telefone.trim() || undefined,
+        whatsapp: newContactForm.whatsapp.trim() || undefined,
+        linkedin: newContactForm.linkedin.trim() || undefined,
+      });
       setNewContactForm(novoContatoClienteVazio());
       setShowNewContactForm(false);
       await reloadClient();
@@ -444,34 +463,31 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
     try {
       setSavingCommercialTerms(true);
       setFormularioCondicoesComerciaisError("");
-      await CrmService.updateClient(
-        lead.id,
-        {
-          paymentMethod:
-            formatarFormasPagamento(commercialTermsForm.paymentMethods) ||
-            undefined,
-          paymentTerm: commercialTermsForm.paymentTerm.trim() || undefined,
-          contractValidity:
-            commercialTermsForm.contractValidity.trim() || undefined,
-          priceAdjustment:
-            commercialTermsForm.priceAdjustment.trim() || undefined,
-          invoiceContactName:
-            commercialTermsForm.invoiceContactName.trim() || undefined,
-          invoiceContactEmail:
-            commercialTermsForm.invoiceContactEmail.trim() || undefined,
-          invoiceContactPhone:
-            commercialTermsForm.invoiceContactPhone.trim() || undefined,
-          bankDetails:
-            formatarListaDadosBancarios([
-              ...commercialTermsForm.bankAccounts,
-              ...(temDadosBancarios(commercialTermsForm)
-                ? [commercialTermsForm]
-                : []),
-            ]) || undefined,
-          commercialTermsNotes:
-            commercialTermsForm.commercialTermsNotes.trim() || undefined,
-        }
-      );
+      await CrmService.updateClient(lead.id, {
+        paymentMethod:
+          formatarFormasPagamento(commercialTermsForm.paymentMethods) ||
+          undefined,
+        paymentTerm: commercialTermsForm.paymentTerm.trim() || undefined,
+        contractValidity:
+          commercialTermsForm.contractValidity.trim() || undefined,
+        priceAdjustment:
+          commercialTermsForm.priceAdjustment.trim() || undefined,
+        invoiceContactName:
+          commercialTermsForm.invoiceContactName.trim() || undefined,
+        invoiceContactEmail:
+          commercialTermsForm.invoiceContactEmail.trim() || undefined,
+        invoiceContactPhone:
+          commercialTermsForm.invoiceContactPhone.trim() || undefined,
+        bankDetails:
+          formatarListaDadosBancarios([
+            ...commercialTermsForm.bankAccounts,
+            ...(temDadosBancarios(commercialTermsForm)
+              ? [commercialTermsForm]
+              : []),
+          ]) || undefined,
+        commercialTermsNotes:
+          commercialTermsForm.commercialTermsNotes.trim() || undefined,
+      });
       await reloadClient();
       setIsEditingCommercialTerms(false);
       setToast({
@@ -541,19 +557,15 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
 
     try {
       setSavingEditingContactId(contactId);
-      await CrmService.updateClientContactRecord(
-        lead.id,
-        contactId,
-        {
-          nomeContato,
-          cargo: editingContactForm.role.trim() || undefined,
-          email: editingContactForm.email.trim() || undefined,
-          telefone: editingContactForm.phone.trim() || undefined,
-          whatsapp: editingContactForm.whatsapp.trim() || undefined,
-          linkedin: editingContactForm.linkedin.trim() || undefined,
-          notes: editingContactForm.notes.trim() || undefined,
-        }
-      );
+      await CrmService.updateClientContactRecord(lead.id, contactId, {
+        nomeContato,
+        cargo: editingContactForm.role.trim() || undefined,
+        email: editingContactForm.email.trim() || undefined,
+        telefone: editingContactForm.phone.trim() || undefined,
+        whatsapp: editingContactForm.whatsapp.trim() || undefined,
+        linkedin: editingContactForm.linkedin.trim() || undefined,
+        notes: editingContactForm.notes.trim() || undefined,
+      });
       setEditingContactId(null);
       setEditingContactForm(contatoClienteVazio());
       await reloadClient();
@@ -792,48 +804,49 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
     const transportDetails =
       opportunityProposalForm.proposalType === "TRANSPORTE_RODOVIARIO"
         ? [
-          `Origem: ${opportunityProposalForm.origin.trim()}`,
-          `Destino: ${opportunityProposalForm.destination.trim()}`,
-          `Tipo de veículo: ${opportunityProposalForm.vehicleType}`,
-          `Tipo de carga: ${opportunityProposalForm.cargoType.trim()}`,
-          `Peso médio: ${opportunityProposalForm.averageWeight.trim()}`,
-          `Valor agregado: ${opportunityProposalForm.aggregateValue.trim()}`,
-          opportunityProposalForm.cubage.trim()
-            ? `Cubagem: ${opportunityProposalForm.cubage.trim()}`
-            : null,
-          opportunityProposalForm.monthlyShipments.trim()
-            ? `Quantidade de embarques/mês: ${opportunityProposalForm.monthlyShipments.trim()}`
-            : null,
-          `Produto perigoso: ${opportunityProposalForm.dangerousGoods === "SIM" ? "Sim" : "Não"
-          }`,
-          opportunityProposalForm.dangerousGoods === "SIM"
-            ? `FDS/Ficha de Emergência: ${opportunityProposalForm.dangerousGoodsInfo.trim()}`
-            : null,
-          transportValueNotes.length > 0
-            ? `Valores: ${transportValueNotes.join(" | ")}`
-            : null,
-        ]
+            `Origem: ${opportunityProposalForm.origin.trim()}`,
+            `Destino: ${opportunityProposalForm.destination.trim()}`,
+            `Tipo de veículo: ${opportunityProposalForm.vehicleType}`,
+            `Tipo de carga: ${opportunityProposalForm.cargoType.trim()}`,
+            `Peso médio: ${opportunityProposalForm.averageWeight.trim()}`,
+            `Valor agregado: ${opportunityProposalForm.aggregateValue.trim()}`,
+            opportunityProposalForm.cubage.trim()
+              ? `Cubagem: ${opportunityProposalForm.cubage.trim()}`
+              : null,
+            opportunityProposalForm.monthlyShipments.trim()
+              ? `Quantidade de embarques/mês: ${opportunityProposalForm.monthlyShipments.trim()}`
+              : null,
+            `Produto perigoso: ${
+              opportunityProposalForm.dangerousGoods === "SIM" ? "Sim" : "Não"
+            }`,
+            opportunityProposalForm.dangerousGoods === "SIM"
+              ? `FDS/Ficha de Emergência: ${opportunityProposalForm.dangerousGoodsInfo.trim()}`
+              : null,
+            transportValueNotes.length > 0
+              ? `Valores: ${transportValueNotes.join(" | ")}`
+              : null,
+          ]
         : [];
 
     try {
       setSavingOpportunityProposal(true);
       setOpportunityProposalError("");
-      await CrmService.criarOportunidade(
-        {
-          clientId: lead.id,
-          title,
-          value: converterValorTotalOportunidade(opportunityProposalForm.valorTotal) ?? undefined,
-          stage: "PROPOSTA",
-          preContract: true,
-          preContractNotes: [
-            `Tipo de proposta: ${proposalTypeLabel}`,
-            `Opções: ${selectedOptions.join(", ")}`,
-            ...transportDetails,
-          ]
-            .filter(Boolean)
-            .join("\n"),
-        }
-      );
+      await CrmService.criarOportunidade({
+        clientId: lead.id,
+        title,
+        value:
+          converterValorTotalOportunidade(opportunityProposalForm.valorTotal) ??
+          undefined,
+        stage: "PROPOSTA",
+        preContract: true,
+        preContractNotes: [
+          `Tipo de proposta: ${proposalTypeLabel}`,
+          `Opções: ${selectedOptions.join(", ")}`,
+          ...transportDetails,
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      });
       setFormularioPropostaOportunidade(formularioPropostaOportunidadeVazio());
       await reloadClient();
       setToast({
@@ -866,10 +879,7 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
 
   function updateEditingOpportunityForm<
     K extends keyof FormularioPropostaOportunidade,
-  >(
-    field: K,
-    value: FormularioPropostaOportunidade[K],
-  ) {
+  >(field: K, value: FormularioPropostaOportunidade[K]) {
     setEditingOpportunityForm((current) => ({
       ...current,
       [field]: value,
@@ -923,10 +933,7 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
       return;
     }
 
-    if (
-      editingOpportunityForm.proposalType ===
-      "TRANSPORTE_RODOVIARIO"
-    ) {
+    if (editingOpportunityForm.proposalType === "TRANSPORTE_RODOVIARIO") {
       if (
         !editingOpportunityForm.origin.trim() ||
         !editingOpportunityForm.destination.trim() ||
@@ -952,8 +959,7 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
       ) {
         setToast({
           title: "Informação obrigatória",
-          message:
-            "Informe os dados da FDS/Ficha de Emergência.",
+          message: "Informe os dados da FDS/Ficha de Emergência.",
           variant: "error",
         });
 
@@ -964,23 +970,24 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
     try {
       setSavingEditingOpportunityId(opportunityId);
 
-      await CrmService.atualizarOportunidade(
-        opportunityId,
-        {
-          title,
-          value: converterValorTotalOportunidade(editingOpportunityForm.valorTotal),
-          ...(lead.opportunities.find(item=>item.id===opportunityId)?.status === "LOST" ? { motivoPerda: editingOpportunityForm.motivoPerda, observacaoPerda: editingOpportunityForm.observacaoPerda } : {}),
-          preContractNotes: montarObservacoesProposta(
-            editingOpportunityForm,
-          ),
-        }
-      );
+      await CrmService.atualizarOportunidade(opportunityId, {
+        title,
+        value: converterValorTotalOportunidade(
+          editingOpportunityForm.valorTotal,
+        ),
+        ...(lead.opportunities.find((item) => item.id === opportunityId)
+          ?.status === "LOST"
+          ? {
+              motivoPerda: editingOpportunityForm.motivoPerda,
+              observacaoPerda: editingOpportunityForm.observacaoPerda,
+            }
+          : {}),
+        preContractNotes: montarObservacoesProposta(editingOpportunityForm),
+      });
 
       setEditingOpportunityId(null);
 
-      setEditingOpportunityForm(
-        formularioPropostaOportunidadeVazio(),
-      );
+      setEditingOpportunityForm(formularioPropostaOportunidadeVazio());
 
       await reloadClient();
 
@@ -1024,9 +1031,7 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
       if (editingOpportunityId === opportunityId) {
         setEditingOpportunityId(null);
 
-        setEditingOpportunityForm(
-          formularioPropostaOportunidadeVazio(),
-        );
+        setEditingOpportunityForm(formularioPropostaOportunidadeVazio());
       }
       await reloadClient();
       setToast({
@@ -1048,7 +1053,9 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
     }
   }
 
-  async function handleOpenDocument(documento: LeadDetail["documents"][number]) {
+  async function handleOpenDocument(
+    documento: LeadDetail["documents"][number],
+  ) {
     if (token && lead) setDocumentoVisualizado(documento);
   }
 
@@ -1091,11 +1098,15 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
       const data =
         documentToDelete.category === OPPORTUNITY_PROPOSAL_DOCUMENT_CATEGORY
           ? await CrmService.excluirDocumentoPropostaOportunidade(
-            lead.id,
-            documentToDelete.id,
-            justification,
-          )
-          : await CrmService.solicitarExclusaoDocumentoCliente(lead.id, documentToDelete.id, justification);
+              lead.id,
+              documentToDelete.id,
+              justification,
+            )
+          : await CrmService.solicitarExclusaoDocumentoCliente(
+              lead.id,
+              documentToDelete.id,
+              justification,
+            );
 
       await reloadClient();
 
@@ -1142,25 +1153,29 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
     try {
       setRequestingDeletion(true);
 
-      const result = await CrmService.requestClientDeletion(
-        lead.id,
-        {
-          reason: deletionReason.trim(),
-        }
-      );
+      const result = await CrmService.requestClientDeletion(lead.id, {
+        reason: deletionReason.trim(),
+      });
 
       setDeletionDialogOpen(false);
       setDeletionReason("");
 
       if (result.status === "APROVADA") {
-        notificarCrm('Cliente excluído com sucesso.');
-        navigate('/cadastros', { replace: true });
+        notificarCrm("Cliente excluído com sucesso.");
+        navigate("/cadastros", { replace: true });
       } else {
-        setToast({ title: 'Solicitação enviada', message: 'A exclusão do cliente foi enviada para aprovação do Comercial ou Gestão.', variant: 'success' });
+        setToast({
+          title: "Solicitação enviada",
+          message:
+            "A exclusão do cliente foi enviada para aprovação do Comercial ou Gestão.",
+          variant: "success",
+        });
       }
     } catch (deleteError) {
       setToast({
-        title: canDeleteDirectly ? "Falha ao excluir cliente" : "Falha ao solicitar exclusão",
+        title: canDeleteDirectly
+          ? "Falha ao excluir cliente"
+          : "Falha ao solicitar exclusão",
         message:
           deleteError instanceof Error
             ? deleteError.message
@@ -1183,10 +1198,11 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
   function startEditingCommercialTerms(nextLead: LeadDetail) {
     setActiveTab(3);
     setIsEditingCommercialTerms(true);
-    setFormularioCondicoesComerciais(clienteParaFormularioCondicoesComerciais(nextLead));
+    setFormularioCondicoesComerciais(
+      clienteParaFormularioCondicoesComerciais(nextLead),
+    );
     setFormularioCondicoesComerciaisError("");
   }
-
 
   function renderActiveTab(currentLead: LeadDetail) {
     const tabProps: PropriedadesAbaDetalhesCliente = {
@@ -1198,7 +1214,10 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
       clientFormError,
       setFormularioClienteError,
       isEditingClient: false,
-      setIsEditingClient: (valor) => setEdicaoCadastroAberta(typeof valor === "function" ? valor(false) : valor),
+      setIsEditingClient: (valor) =>
+        setEdicaoCadastroAberta(
+          typeof valor === "function" ? valor(false) : valor,
+        ),
       savingClient,
       handleUpdateClient,
       setClientContacts,
@@ -1258,7 +1277,9 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
       addCustomProposalOption,
     };
 
-    if (somenteOportunidades) { return <AbaOportunidadePropostaCliente {...tabProps} />; }
+    if (somenteOportunidades) {
+      return <AbaOportunidadePropostaCliente {...tabProps} />;
+    }
 
     if (activeTab === 0 || activeTab === 1) {
       return <AbaCadastroCliente {...tabProps} />;
@@ -1273,7 +1294,15 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
     }
 
     if (activeTab === 4) {
-      return <Button component={Link} to={`/oportunidades/cadastro/${currentLead.id}`} variant="contained">Abrir oportunidades/propostas</Button>;
+      return (
+        <Button
+          component={Link}
+          to={`/oportunidades/cadastro/${currentLead.id}`}
+          variant="contained"
+        >
+          Abrir oportunidades/propostas
+        </Button>
+      );
     }
 
     if (activeTab === 5) {
@@ -1284,7 +1313,7 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
       return token ? (
         <ModalidadeCadastro
           id={currentLead.id}
-          modalidade={currentLead.modalidadeCadastro || 'CLIENTE'}
+          modalidade={currentLead.modalidadeCadastro || "CLIENTE"}
           documento={currentLead.document}
           podeEditar={canEditClient}
           aoSalvar={reloadClient}
@@ -1303,10 +1332,12 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
         }}
       >
         <Stack spacing={2}>
-          <CabecalhoSecao compacto
-            title="Histórico"
+          <CabecalhoSecao compacto title="Histórico" />
+          <TimelineSection
+            compacto
+            events={currentLead.timeline}
+            darkMode={false}
           />
-          <TimelineSection compacto events={currentLead.timeline} darkMode={false} />
         </Stack>
       </CrmSection>
     );
@@ -1315,7 +1346,21 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
   return (
     <AppLayout>
       <CrmPageShell sx={{ gap: 1.5, minWidth: 0 }}>
-        {edicaoCadastroAberta && lead && token && canEditClient && <EditarCadastroDialog cadastro={lead} token={token} aoFechar={() => setEdicaoCadastroAberta(false)} aoSalvar={async () => { await reloadClient(); setToast({ title: "Cadastro atualizado", message: "Alterações salvas com sucesso.", variant: "success" }); }} />}
+        {edicaoCadastroAberta && lead && token && canEditClient && (
+          <EditarCadastroDialog
+            cadastro={lead}
+            token={token}
+            aoFechar={() => setEdicaoCadastroAberta(false)}
+            aoSalvar={async () => {
+              await reloadClient();
+              setToast({
+                title: "Cadastro atualizado",
+                message: "Alterações salvas com sucesso.",
+                variant: "success",
+              });
+            }}
+          />
+        )}
         <CabecalhoDetalhesCliente
           hrefVoltar={somenteOportunidades ? "/oportunidades" : "/cadastros"}
           lead={lead}
@@ -1349,15 +1394,37 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
                 fontWeight: 600,
                 textTransform: "none",
                 boxShadow: "none",
-                "&:hover": { bgcolor: "#334155", color: "#fff", boxShadow: "none" },
+                "&:hover": {
+                  bgcolor: "#334155",
+                  color: "#fff",
+                  boxShadow: "none",
+                },
               },
             }}
           >
-            <Button component={Link} to="/oportunidades" variant="outlined" sx={acaoSecundariaOportunidadeSx}>Todas as oportunidades</Button>
-            <Button component={Link} to={`/cadastros/${clientId}`} variant="outlined" sx={acaoSecundariaOportunidadeSx}>Abrir cadastro</Button>
+            <Button
+              component={Link}
+              to="/oportunidades"
+              variant="outlined"
+              sx={acaoSecundariaOportunidadeSx}
+            >
+              Todas as oportunidades
+            </Button>
+            <Button
+              component={Link}
+              to={`/cadastros/${clientId}`}
+              variant="outlined"
+              sx={acaoSecundariaOportunidadeSx}
+            >
+              Abrir cadastro
+            </Button>
           </Stack>
         ) : (
-          <AbasDetalhesCliente lead={lead} activeTab={activeTab} setActiveTab={setActiveTab} />
+          <AbasDetalhesCliente
+            lead={lead}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          />
         )}
 
         {lead ? (
@@ -1382,18 +1449,36 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
                 fontSize: 12,
               }}
             >
-              {somenteOportunidades ? "Voltar para oportunidades" : "Voltar para cadastros"}
+              {somenteOportunidades
+                ? "Voltar para oportunidades"
+                : "Voltar para cadastros"}
             </Button>
           </CrmSection>
         )}
       </CrmPageShell>
 
-      {token && lead && <VisualizadorDocumento
-        token={token}
-        caminho={documentoVisualizado ? `/clients/${lead.id}/documents/${documentoVisualizado.id}/download` : ""}
-        anexo={documentoVisualizado ? { id: documentoVisualizado.id, nome: documentoVisualizado.originalName || documentoVisualizado.fileName, tipo: documentoVisualizado.mimeType } : null}
-        onClose={() => setDocumentoVisualizado(null)}
-      />}
+      {token && lead && (
+        <VisualizadorDocumento
+          token={token}
+          caminho={
+            documentoVisualizado
+              ? `/clients/${lead.id}/documents/${documentoVisualizado.id}/download`
+              : ""
+          }
+          anexo={
+            documentoVisualizado
+              ? {
+                  id: documentoVisualizado.id,
+                  nome:
+                    documentoVisualizado.originalName ||
+                    documentoVisualizado.fileName,
+                  tipo: documentoVisualizado.mimeType,
+                }
+              : null
+          }
+          onClose={() => setDocumentoVisualizado(null)}
+        />
+      )}
       <Dialog
         open={!!documentToDelete}
         onClose={closeDeleteDocumentDialog}
@@ -1604,7 +1689,9 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
                   lineHeight: 1.4,
                 }}
               >
-                {canDeleteDirectly ? "O cliente será excluído ao confirmar esta ação." : "A solicitação será enviada para aprovação do Comercial ou Gestão."}
+                {canDeleteDirectly
+                  ? "O cliente será excluído ao confirmar esta ação."
+                  : "A solicitação será enviada para aprovação do Comercial ou Gestão."}
               </Typography>
             </Stack>
           </Stack>
@@ -1675,9 +1762,7 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
             label="Motivo da exclusão"
             placeholder="Ex.: cliente cadastrado em duplicidade."
             value={deletionReason}
-            onChange={(event) =>
-              setDeletionReason(event.target.value)
-            }
+            onChange={(event) => setDeletionReason(event.target.value)}
             disabled={requestingDeletion}
             slotProps={{
               htmlInput: {
@@ -1788,17 +1873,11 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
           <Button
             type="button"
             variant="contained"
-            disabled={
-              requestingDeletion ||
-              !deletionReason.trim()
-            }
+            disabled={requestingDeletion || !deletionReason.trim()}
             onClick={handleRequestClientDeletion}
             startIcon={
               requestingDeletion ? (
-                <CircularProgress
-                  size={16}
-                  color="inherit"
-                />
+                <CircularProgress size={16} color="inherit" />
               ) : (
                 <Trash2 size={16} />
               )
@@ -1831,8 +1910,12 @@ export default function PaginaDetalhesCliente({ somenteOportunidades = false }: 
             }}
           >
             {requestingDeletion
-              ? (canDeleteDirectly ? "Excluindo..." : "Enviando...")
-              : (canDeleteDirectly ? "Excluir cliente" : "Solicitar exclusão")}
+              ? canDeleteDirectly
+                ? "Excluindo..."
+                : "Enviando..."
+              : canDeleteDirectly
+                ? "Excluir cliente"
+                : "Solicitar exclusão"}
           </Button>
         </DialogActions>
       </Dialog>
