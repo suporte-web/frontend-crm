@@ -32,6 +32,8 @@ export interface SolicitacaoExclusaoLead {
   requestedBy?: {
     id: string;
     name: string;
+    role?: string;
+    roles?: string[];
   };
 }
 

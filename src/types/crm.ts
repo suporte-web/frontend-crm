@@ -149,6 +149,7 @@ export interface ClientDeletionRequest {
     name: string;
     email: string;
     role?: string;
+    roles?: string[];
   } | null;
   approvedBy?: {
     id: string;

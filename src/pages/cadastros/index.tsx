@@ -7,7 +7,7 @@ import { IdentificacaoProspeccao } from "@/components/crm/prospeccao-consultora"
 import { CamposComplementaresCadastro } from "@/components/cadastros/campos-complementares-cadastro";
 import { ImportarCadastrosDialog } from "@/pages/cadastros/components/ModalImportarCadastros";
 import { type LeadFunnelStage } from "@/constants/lead-funnel";
-import { hasAnyRole } from "@/lib/user-roles";
+import { hasAnyRole, podeDecidirSolicitacaoExclusao } from "@/lib/user-roles";
 import { useCnpjLookup } from "@/hooks/use-cnpj-lookup";
 import { Link } from "react-router-dom";
 import { useEffect, useId, useMemo, useState } from "react";
@@ -325,9 +325,7 @@ export default function ClientsPage() {
     variant: "success" | "error";
   } | null>(null);
   const canDeleteDirectly = hasAnyRole(user, ["ADMIN", "GESTAO", "COMERCIAL"]);
-  const canDecideDeletion = ["ADMIN", "GESTAO", "COMERCIAL"].includes(
-    user?.role ?? "",
-  );
+  const canDecideDeletion = hasAnyRole(user, ["ADMIN", "GESTAO", "COMERCIAL"]);
   const canManageClients = user?.role
     ? hasAnyRole(user, ["ADMIN", "GESTAO", "COMERCIAL", "CONSULTORA"])
     : false;
@@ -739,7 +737,7 @@ export default function ClientsPage() {
   }
 
   async function handleDeletionDecision(action: "APPROVE" | "REJECT") {
-    if (!token || !decisionRequest) {
+    if (!token || !decisionRequest || !podeDecidirSolicitacaoExclusao(user, decisionRequest.requestedBy)) {
       return;
     }
 
@@ -1055,8 +1053,8 @@ export default function ClientsPage() {
                     fontSize: 13,
                   }}
                 >
-                  Comercial, Gestão ou Admin aprovam ou recusam a remoção
-                  definitiva de clientes.
+                  Comercial analisa pedidos de Consultora. Pedidos internos
+                  exigem Admin ou Gestão.
                 </Typography>
               </Box>
 
@@ -1193,7 +1191,7 @@ export default function ClientsPage() {
                       },
                     }}
                   >
-                    {request.status === "PENDENTE" ? (
+                    {request.status === "PENDENTE" && podeDecidirSolicitacaoExclusao(user, request.requestedBy) ? (
                       <Button
                         type="button"
                         variant="outlined"
@@ -1223,7 +1221,9 @@ export default function ClientsPage() {
                           textAlign: { xs: "left", lg: "right" },
                         }}
                       >
-                        {request.approvedBy?.name
+                        {request.status === 'PENDENTE'
+                          ? 'Aguardando Admin ou Gestão'
+                          : request.approvedBy?.name
                           ? `Analisado por ${request.approvedBy.name}`
                           : "Concluído"}
                       </Typography>

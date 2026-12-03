@@ -5,6 +5,14 @@ export function hasAnyRole(user: { role?: string; roles?: string[] } | null | un
   return getUserRoles(user).some((role) => allowed.includes(role));
 }
 
+export function podeDecidirSolicitacaoExclusao(
+  usuario: { role?: string; roles?: string[] } | null | undefined,
+  solicitante: { role?: string; roles?: string[] } | null | undefined,
+): boolean {
+  return hasAnyRole(usuario, ['ADMIN', 'GESTAO']) ||
+    (hasAnyRole(usuario, ['COMERCIAL']) && hasAnyRole(solicitante, ['CONSULTORA']));
+}
+
 export function canUseInternalChat(user: { role?: string; roles?: string[] } | null | undefined): boolean {
   return hasAnyRole(user, ['ADMIN', 'GESTAO', 'COMERCIAL', 'MARKETING']);
 }
